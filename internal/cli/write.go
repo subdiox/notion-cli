@@ -215,6 +215,11 @@ func (e *env) applyPageProps(w *notion.Writer, pageID string, coll *notion.Recor
 			}
 			continue
 		}
+		// Existing database rows require a property operation for non-title fields.
+		if current != nil && coll != nil && d.ID != "title" {
+			w.Tx.BlockProperty(pageID, d.ID, "set", val)
+			continue
+		}
 		w.Tx.Set("block", pageID, []string{"properties", d.ID}, val)
 	}
 	if coll != nil {
